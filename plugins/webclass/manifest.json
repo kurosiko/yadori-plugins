@@ -1,0 +1,363 @@
+{
+  "schema_version": 1,
+  "id": "webclass",
+  "name": "WebClass",
+  "version": "0.1.0",
+  "description": "WebClass の授業・お知らせ・教材・レポート・小テスト・アンケート・成績・メッセージを確認・操作できます。最大4サイトに対応。",
+  "author": {
+    "name": "kurosiko",
+    "url": "https://github.com/kurosiko"
+  },
+  "min_host_version": "0.1.0",
+  "runtime": {
+    "kind": "wasm-component",
+    "world": "yadori:plugin/plugin@0.1.0",
+    "entrypoint": "plugin.wasm"
+  },
+  "permissions": {
+    "network": [
+      {
+        "host": "els.example.ac.jp",
+        "schemes": ["https"],
+        "ports": [443]
+      }
+    ],
+    "storage": {
+      "kind": "private",
+      "quota_mb": 10
+    },
+    "notifications": false
+  },
+  "secrets": [
+    {
+      "key": "webclass_session_cookie",
+      "label": "サイト 1 · セッション Cookie",
+      "required": false
+    },
+    {
+      "key": "webclass_username",
+      "label": "サイト 1 · ユーザー名",
+      "required": false
+    },
+    {
+      "key": "webclass_password",
+      "label": "サイト 1 · パスワード",
+      "required": false
+    },
+    {
+      "key": "webclass_api_token",
+      "label": "サイト 1 · API トークン",
+      "required": false
+    },
+    {
+      "key": "site_2_webclass_session_cookie",
+      "label": "サイト 2 · セッション Cookie",
+      "required": false
+    },
+    {
+      "key": "site_2_webclass_username",
+      "label": "サイト 2 · ユーザー名",
+      "required": false
+    },
+    {
+      "key": "site_2_webclass_password",
+      "label": "サイト 2 · パスワード",
+      "required": false
+    },
+    {
+      "key": "site_2_webclass_api_token",
+      "label": "サイト 2 · API トークン",
+      "required": false
+    },
+    {
+      "key": "site_3_webclass_session_cookie",
+      "label": "サイト 3 · セッション Cookie",
+      "required": false
+    },
+    {
+      "key": "site_3_webclass_username",
+      "label": "サイト 3 · ユーザー名",
+      "required": false
+    },
+    {
+      "key": "site_3_webclass_password",
+      "label": "サイト 3 · パスワード",
+      "required": false
+    },
+    {
+      "key": "site_3_webclass_api_token",
+      "label": "サイト 3 · API トークン",
+      "required": false
+    },
+    {
+      "key": "site_4_webclass_session_cookie",
+      "label": "サイト 4 · セッション Cookie",
+      "required": false
+    },
+    {
+      "key": "site_4_webclass_username",
+      "label": "サイト 4 · ユーザー名",
+      "required": false
+    },
+    {
+      "key": "site_4_webclass_password",
+      "label": "サイト 4 · パスワード",
+      "required": false
+    },
+    {
+      "key": "site_4_webclass_api_token",
+      "label": "サイト 4 · API トークン",
+      "required": false
+    }
+  ],
+  "config_schema": {
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri",
+        "title": "サイト 1 · WebClass URL",
+        "description": "例 https://els.example.ac.jp"
+      },
+      "site_label": {
+        "type": "string",
+        "title": "サイト 1 · 呼び名（任意）",
+        "description": "例 大学、学部など。サイトごとに別の名前を指定します。"
+      },
+      "webclass_path": {
+        "type": "string",
+        "default": "webclass",
+        "title": "サイト 1 · WebClass パス（任意）",
+        "description": "通常は webclass のまま使用します。"
+      },
+      "default_site": {
+        "type": "string",
+        "title": "既定のサイト（任意）",
+        "description": "呼び名を入力します。空欄なら先頭の設定済みサイトを使います。"
+      },
+      "site_2": {
+        "type": "object",
+        "title": "サイト 2（任意）",
+        "properties": {
+          "alias": {
+            "type": "string",
+            "title": "呼び名（任意）",
+            "description": "例 大学、研究室など。サイトごとに別の名前を指定します。"
+          },
+          "base_url": {
+            "type": "string",
+            "format": "uri",
+            "title": "WebClass URL",
+            "description": "例 https://els.example.ac.jp"
+          },
+          "webclass_path": {
+            "type": "string",
+            "default": "webclass",
+            "title": "WebClass パス（任意）",
+            "description": "通常は webclass のまま使用します。"
+          }
+        },
+        "required": ["base_url"]
+      },
+      "site_3": {
+        "type": "object",
+        "title": "サイト 3（任意）",
+        "properties": {
+          "alias": {
+            "type": "string",
+            "title": "呼び名（任意）",
+            "description": "例 大学、研究室など。サイトごとに別の名前を指定します。"
+          },
+          "base_url": {
+            "type": "string",
+            "format": "uri",
+            "title": "WebClass URL",
+            "description": "例 https://els.example.ac.jp"
+          },
+          "webclass_path": {
+            "type": "string",
+            "default": "webclass",
+            "title": "WebClass パス（任意）",
+            "description": "通常は webclass のまま使用します。"
+          }
+        },
+        "required": ["base_url"]
+      },
+      "site_4": {
+        "type": "object",
+        "title": "サイト 4（任意）",
+        "properties": {
+          "alias": {
+            "type": "string",
+            "title": "呼び名（任意）",
+            "description": "例 大学、研究室など。サイトごとに別の名前を指定します。"
+          },
+          "base_url": {
+            "type": "string",
+            "format": "uri",
+            "title": "WebClass URL",
+            "description": "例 https://els.example.ac.jp"
+          },
+          "webclass_path": {
+            "type": "string",
+            "default": "webclass",
+            "title": "WebClass パス（任意）",
+            "description": "通常は webclass のまま使用します。"
+          }
+        },
+        "required": ["base_url"]
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "list_sites",
+      "title": "登録済みサイトの一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false },
+      "default_policy": "allow"
+    },
+    {
+      "name": "get_user_info",
+      "title": "ユーザー情報の確認",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_courses",
+      "title": "履修中のコース一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_announcements",
+      "title": "お知らせ一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "get_course_contents",
+      "title": "コース内容の確認",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_course_materials",
+      "title": "教材一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "get_material_content",
+      "title": "教材の内容取得",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_reports",
+      "title": "レポート課題一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "get_report_detail",
+      "title": "レポート課題の詳細",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_quizzes",
+      "title": "小テスト一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "get_quiz_detail",
+      "title": "小テストの詳細",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_surveys",
+      "title": "アンケート一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "get_survey_detail",
+      "title": "アンケートの詳細",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "get_grades",
+      "title": "成績の確認",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_messages",
+      "title": "メッセージ一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "get_message_detail",
+      "title": "メッセージの詳細",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "save_report_draft",
+      "title": "レポートの下書きを保存",
+      "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "submit_report",
+      "title": "レポートを提出",
+      "annotations": { "readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "upload_report_file",
+      "title": "レポートにファイルを添付",
+      "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "start_quiz",
+      "title": "小テストを開始",
+      "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "save_quiz_answers",
+      "title": "小テストの解答を保存",
+      "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "finish_quiz",
+      "title": "小テストを終了して提出",
+      "annotations": { "readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "submit_survey",
+      "title": "アンケートの回答を送信",
+      "annotations": { "readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "send_message",
+      "title": "メッセージを送信",
+      "annotations": { "readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    }
+  ],
+  "limits": {
+    "memory_mb": 64,
+    "timeout_ms": 30000,
+    "max_output_kb": 512
+  }
+}
