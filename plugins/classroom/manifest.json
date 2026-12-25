@@ -1,0 +1,403 @@
+{
+  "schema_version": 1,
+  "id": "classroom",
+  "name": "Google Classroom",
+  "version": "0.1.0",
+  "description": "Google Classroom のコース・トピック・お知らせ・教材・課題・提出物・成績・メンバー・招待を確認・操作できます。最大4アカウントに対応。",
+  "author": {
+    "name": "kurosiko",
+    "url": "https://github.com/kurosiko"
+  },
+  "min_host_version": "0.1.0",
+  "runtime": {
+    "kind": "wasm-component",
+    "world": "yadori:plugin/plugin@0.1.0",
+    "entrypoint": "plugin.wasm"
+  },
+  "permissions": {
+    "network": [
+      {
+        "host": "classroom.googleapis.com",
+        "schemes": ["https"],
+        "ports": [443]
+      },
+      {
+        "host": "oauth2.googleapis.com",
+        "schemes": ["https"],
+        "ports": [443]
+      }
+    ],
+    "storage": {
+      "kind": "private",
+      "quota_mb": 10
+    },
+    "notifications": false
+  },
+  "secrets": [
+    {
+      "key": "classroom_access_token",
+      "label": "アカウント 1 · アクセストークン",
+      "required": false
+    },
+    {
+      "key": "classroom_refresh_token",
+      "label": "アカウント 1 · リフレッシュトークン",
+      "required": false
+    },
+    {
+      "key": "classroom_client_id",
+      "label": "アカウント 1 · クライアント ID",
+      "required": false
+    },
+    {
+      "key": "classroom_client_secret",
+      "label": "アカウント 1 · クライアントシークレット",
+      "required": false
+    },
+    {
+      "key": "site_2_classroom_access_token",
+      "label": "アカウント 2 · アクセストークン",
+      "required": false
+    },
+    {
+      "key": "site_2_classroom_refresh_token",
+      "label": "アカウント 2 · リフレッシュトークン",
+      "required": false
+    },
+    {
+      "key": "site_2_classroom_client_id",
+      "label": "アカウント 2 · クライアント ID",
+      "required": false
+    },
+    {
+      "key": "site_2_classroom_client_secret",
+      "label": "アカウント 2 · クライアントシークレット",
+      "required": false
+    },
+    {
+      "key": "site_3_classroom_access_token",
+      "label": "アカウント 3 · アクセストークン",
+      "required": false
+    },
+    {
+      "key": "site_3_classroom_refresh_token",
+      "label": "アカウント 3 · リフレッシュトークン",
+      "required": false
+    },
+    {
+      "key": "site_3_classroom_client_id",
+      "label": "アカウント 3 · クライアント ID",
+      "required": false
+    },
+    {
+      "key": "site_3_classroom_client_secret",
+      "label": "アカウント 3 · クライアントシークレット",
+      "required": false
+    },
+    {
+      "key": "site_4_classroom_access_token",
+      "label": "アカウント 4 · アクセストークン",
+      "required": false
+    },
+    {
+      "key": "site_4_classroom_refresh_token",
+      "label": "アカウント 4 · リフレッシュトークン",
+      "required": false
+    },
+    {
+      "key": "site_4_classroom_client_id",
+      "label": "アカウント 4 · クライアント ID",
+      "required": false
+    },
+    {
+      "key": "site_4_classroom_client_secret",
+      "label": "アカウント 4 · クライアントシークレット",
+      "required": false
+    }
+  ],
+  "config_schema": {
+    "type": "object",
+    "properties": {
+      "default_site": {
+        "type": "string",
+        "title": "既定のアカウント（任意）",
+        "description": "呼び名またはスロット名（primary / site_2〜site_4）。空欄ならアカウント 1 を使います。"
+      },
+      "site_label": {
+        "type": "string",
+        "title": "アカウント 1 · 呼び名（任意）",
+        "description": "例 大学、個人など。アカウントごとに別の名前を指定します。"
+      },
+      "account_email": {
+        "type": "string",
+        "format": "email",
+        "title": "アカウント 1 · メールアドレス（任意）",
+        "description": "識別用の Google アカウントメールアドレス。"
+      },
+      "base_url": {
+        "type": "string",
+        "format": "uri",
+        "default": "https://classroom.googleapis.com",
+        "title": "アカウント 1 · API ベース URL（任意）",
+        "description": "通常は空欄（https://classroom.googleapis.com）。"
+      },
+      "token_url": {
+        "type": "string",
+        "format": "uri",
+        "default": "https://oauth2.googleapis.com/token",
+        "title": "アカウント 1 · トークン URL（任意）",
+        "description": "通常は空欄（https://oauth2.googleapis.com/token）。"
+      },
+      "site_2": {
+        "type": "object",
+        "title": "アカウント 2（任意）",
+        "properties": {
+          "alias": {
+            "type": "string",
+            "title": "呼び名（任意）",
+            "description": "例 大学、個人など。アカウントごとに別の名前を指定します。"
+          },
+          "account_email": {
+            "type": "string",
+            "format": "email",
+            "title": "メールアドレス（任意）",
+            "description": "識別用の Google アカウントメールアドレス。"
+          },
+          "base_url": {
+            "type": "string",
+            "format": "uri",
+            "title": "API ベース URL（任意）",
+            "description": "通常は空欄（https://classroom.googleapis.com）。"
+          },
+          "token_url": {
+            "type": "string",
+            "format": "uri",
+            "title": "トークン URL（任意）",
+            "description": "通常は空欄（https://oauth2.googleapis.com/token）。"
+          }
+        }
+      },
+      "site_3": {
+        "type": "object",
+        "title": "アカウント 3（任意）",
+        "properties": {
+          "alias": {
+            "type": "string",
+            "title": "呼び名（任意）",
+            "description": "例 大学、個人など。アカウントごとに別の名前を指定します。"
+          },
+          "account_email": {
+            "type": "string",
+            "format": "email",
+            "title": "メールアドレス（任意）",
+            "description": "識別用の Google アカウントメールアドレス。"
+          },
+          "base_url": {
+            "type": "string",
+            "format": "uri",
+            "title": "API ベース URL（任意）",
+            "description": "通常は空欄（https://classroom.googleapis.com）。"
+          },
+          "token_url": {
+            "type": "string",
+            "format": "uri",
+            "title": "トークン URL（任意）",
+            "description": "通常は空欄（https://oauth2.googleapis.com/token）。"
+          }
+        }
+      },
+      "site_4": {
+        "type": "object",
+        "title": "アカウント 4（任意）",
+        "properties": {
+          "alias": {
+            "type": "string",
+            "title": "呼び名（任意）",
+            "description": "例 大学、個人など。アカウントごとに別の名前を指定します。"
+          },
+          "account_email": {
+            "type": "string",
+            "format": "email",
+            "title": "メールアドレス（任意）",
+            "description": "識別用の Google アカウントメールアドレス。"
+          },
+          "base_url": {
+            "type": "string",
+            "format": "uri",
+            "title": "API ベース URL（任意）",
+            "description": "通常は空欄（https://classroom.googleapis.com）。"
+          },
+          "token_url": {
+            "type": "string",
+            "format": "uri",
+            "title": "トークン URL（任意）",
+            "description": "通常は空欄（https://oauth2.googleapis.com/token）。"
+          }
+        }
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "list_sites",
+      "title": "登録済みアカウントの一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false },
+      "default_policy": "allow"
+    },
+    {
+      "name": "get_user_profile",
+      "title": "ユーザープロフィールの確認",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_courses",
+      "title": "コース一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "get_course",
+      "title": "コース詳細の確認",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_topics",
+      "title": "トピック一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_announcements",
+      "title": "お知らせ一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_course_materials",
+      "title": "教材一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "get_course_material",
+      "title": "教材詳細の確認",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_coursework",
+      "title": "課題一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "get_coursework",
+      "title": "課題詳細の確認",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_submissions",
+      "title": "提出物一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "get_submission",
+      "title": "提出物詳細の確認",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_grades",
+      "title": "成績一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_teachers",
+      "title": "教師一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_students",
+      "title": "生徒一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_invitations",
+      "title": "招待一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "turn_in_submission",
+      "title": "提出物を提出",
+      "annotations": { "readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "reclaim_submission",
+      "title": "提出物を取り下げ",
+      "annotations": { "readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "modify_submission_attachments",
+      "title": "提出物の添付ファイルを編集",
+      "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "patch_submission_grade",
+      "title": "提出物の採点を更新",
+      "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "return_submission",
+      "title": "提出物を返却",
+      "annotations": { "readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "create_announcement",
+      "title": "お知らせを作成",
+      "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "create_coursework",
+      "title": "課題を作成",
+      "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "create_course_material",
+      "title": "教材を作成",
+      "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "create_topic",
+      "title": "トピックを作成",
+      "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "accept_invitation",
+      "title": "招待を承諾",
+      "annotations": { "readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    }
+  ],
+  "limits": {
+    "memory_mb": 64,
+    "timeout_ms": 30000,
+    "max_output_kb": 512
+  }
+}
