@@ -1,0 +1,363 @@
+{
+  "schema_version": 1,
+  "id": "canvas",
+  "name": "Canvas LMS",
+  "version": "0.1.0",
+  "description": "Canvas LMS のコース・教材・課題・成績・小テスト・お知らせ・ディスカッションを確認し、提出や投稿ができます。最大4サイトに対応。",
+  "author": {
+    "name": "kurosiko",
+    "url": "https://github.com/kurosiko"
+  },
+  "min_host_version": "0.1.0",
+  "runtime": {
+    "kind": "wasm-component",
+    "world": "yadori:plugin/plugin@0.1.0",
+    "entrypoint": "plugin.wasm"
+  },
+  "permissions": {
+    "network": [
+      {
+        "host": "canvas.example.edu",
+        "schemes": ["https"],
+        "ports": [443]
+      }
+    ],
+    "storage": {
+      "kind": "private",
+      "quota_mb": 10
+    },
+    "notifications": false
+  },
+  "secrets": [
+    {
+      "key": "canvas_token",
+      "label": "サイト 1 · アクセストークン",
+      "required": false
+    },
+    {
+      "key": "canvas_refresh_token",
+      "label": "サイト 1 · リフレッシュトークン",
+      "required": false
+    },
+    {
+      "key": "canvas_client_id",
+      "label": "サイト 1 · OAuth クライアント ID",
+      "required": false
+    },
+    {
+      "key": "canvas_client_secret",
+      "label": "サイト 1 · OAuth クライアントシークレット",
+      "required": false
+    },
+    {
+      "key": "site_2_canvas_token",
+      "label": "サイト 2 · アクセストークン",
+      "required": false
+    },
+    {
+      "key": "site_2_canvas_refresh_token",
+      "label": "サイト 2 · リフレッシュトークン",
+      "required": false
+    },
+    {
+      "key": "site_2_canvas_client_id",
+      "label": "サイト 2 · OAuth クライアント ID",
+      "required": false
+    },
+    {
+      "key": "site_2_canvas_client_secret",
+      "label": "サイト 2 · OAuth クライアントシークレット",
+      "required": false
+    },
+    {
+      "key": "site_3_canvas_token",
+      "label": "サイト 3 · アクセストークン",
+      "required": false
+    },
+    {
+      "key": "site_3_canvas_refresh_token",
+      "label": "サイト 3 · リフレッシュトークン",
+      "required": false
+    },
+    {
+      "key": "site_3_canvas_client_id",
+      "label": "サイト 3 · OAuth クライアント ID",
+      "required": false
+    },
+    {
+      "key": "site_3_canvas_client_secret",
+      "label": "サイト 3 · OAuth クライアントシークレット",
+      "required": false
+    },
+    {
+      "key": "site_4_canvas_token",
+      "label": "サイト 4 · アクセストークン",
+      "required": false
+    },
+    {
+      "key": "site_4_canvas_refresh_token",
+      "label": "サイト 4 · リフレッシュトークン",
+      "required": false
+    },
+    {
+      "key": "site_4_canvas_client_id",
+      "label": "サイト 4 · OAuth クライアント ID",
+      "required": false
+    },
+    {
+      "key": "site_4_canvas_client_secret",
+      "label": "サイト 4 · OAuth クライアントシークレット",
+      "required": false
+    }
+  ],
+  "config_schema": {
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri",
+        "title": "サイト 1 · Canvas URL",
+        "description": "例 https://canvas.example.edu"
+      },
+      "site_label": {
+        "type": "string",
+        "title": "サイト 1 · 呼び名（任意）",
+        "description": "例 大学、研究室など。サイトごとに別の名前を指定します。"
+      },
+      "default_site": {
+        "type": "string",
+        "title": "既定のサイト（任意）",
+        "description": "呼び名を入力します。空欄なら先頭の設定済みサイトを使います。"
+      },
+      "site_2": {
+        "type": "object",
+        "title": "サイト 2（任意）",
+        "properties": {
+          "alias": {
+            "type": "string",
+            "title": "呼び名（任意）",
+            "description": "例 大学、研究室など。サイトごとに別の名前を指定します。"
+          },
+          "base_url": {
+            "type": "string",
+            "format": "uri",
+            "title": "Canvas URL",
+            "description": "例 https://canvas.example.edu"
+          }
+        },
+        "required": ["base_url"]
+      },
+      "site_3": {
+        "type": "object",
+        "title": "サイト 3（任意）",
+        "properties": {
+          "alias": {
+            "type": "string",
+            "title": "呼び名（任意）",
+            "description": "例 大学、研究室など。サイトごとに別の名前を指定します。"
+          },
+          "base_url": {
+            "type": "string",
+            "format": "uri",
+            "title": "Canvas URL",
+            "description": "例 https://canvas.example.edu"
+          }
+        },
+        "required": ["base_url"]
+      },
+      "site_4": {
+        "type": "object",
+        "title": "サイト 4（任意）",
+        "properties": {
+          "alias": {
+            "type": "string",
+            "title": "呼び名（任意）",
+            "description": "例 大学、研究室など。サイトごとに別の名前を指定します。"
+          },
+          "base_url": {
+            "type": "string",
+            "format": "uri",
+            "title": "Canvas URL",
+            "description": "例 https://canvas.example.edu"
+          }
+        },
+        "required": ["base_url"]
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "list_sites",
+      "title": "登録済みサイトの一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false },
+      "default_policy": "allow"
+    },
+    {
+      "name": "get_user_profile",
+      "title": "ユーザープロフィールの取得",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_courses",
+      "title": "履修中のコース一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "get_todo_items",
+      "title": "ToDo 一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_planner_items",
+      "title": "プランナー項目一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_modules",
+      "title": "コースモジュール一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_module_items",
+      "title": "モジュール項目一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_course_files",
+      "title": "コースファイル一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_pages",
+      "title": "コースページ一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "get_page",
+      "title": "コースページの取得",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_assignments",
+      "title": "課題一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "get_assignment_submission",
+      "title": "課題提出状況の取得",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "get_grades",
+      "title": "コース成績の取得",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_quizzes",
+      "title": "小テスト一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_quiz_submissions",
+      "title": "小テスト提出履歴一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_announcements",
+      "title": "お知らせ一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_discussions",
+      "title": "ディスカッション一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "get_discussion_view",
+      "title": "ディスカッションスレッドの取得",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "submit_assignment",
+      "title": "課題を提出",
+      "annotations": { "readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "upload_submission_file",
+      "title": "提出ファイルをアップロード",
+      "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "add_submission_comment",
+      "title": "提出コメントを追加",
+      "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "start_quiz_submission",
+      "title": "小テスト受験を開始",
+      "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "answer_quiz_questions",
+      "title": "小テストの解答を保存",
+      "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "complete_quiz_submission",
+      "title": "小テストを完了して提出",
+      "annotations": { "readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "post_discussion_entry",
+      "title": "ディスカッションに投稿",
+      "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "reply_discussion_entry",
+      "title": "ディスカッションに返信",
+      "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "create_planner_note",
+      "title": "プランナーメモを作成",
+      "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "send_conversation",
+      "title": "メッセージを送信",
+      "annotations": { "readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    }
+  ],
+  "limits": {
+    "memory_mb": 64,
+    "timeout_ms": 30000,
+    "max_output_kb": 512
+  }
+}
