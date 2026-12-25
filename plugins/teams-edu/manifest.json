@@ -1,0 +1,397 @@
+{
+  "schema_version": 1,
+  "id": "teams_edu",
+  "name": "Teams for Education",
+  "version": "0.1.0",
+  "description": "Microsoft Teams for Education のクラス・課題・提出物・ルーブリック・モジュールを確認し、提出・作成・採点・返却・再割り当てを行えます。最大4アカウントに対応。",
+  "author": {
+    "name": "kurosiko",
+    "url": "https://github.com/kurosiko"
+  },
+  "min_host_version": "0.1.0",
+  "runtime": {
+    "kind": "wasm-component",
+    "world": "yadori:plugin/plugin@0.1.0",
+    "entrypoint": "plugin.wasm"
+  },
+  "permissions": {
+    "network": [
+      {
+        "host": "graph.microsoft.com",
+        "schemes": ["https"],
+        "ports": [443]
+      },
+      {
+        "host": "login.microsoftonline.com",
+        "schemes": ["https"],
+        "ports": [443]
+      }
+    ],
+    "storage": {
+      "kind": "private",
+      "quota_mb": 10
+    },
+    "notifications": false
+  },
+  "secrets": [
+    {
+      "key": "teams_access_token",
+      "label": "アカウント 1 · アクセストークン",
+      "required": false
+    },
+    {
+      "key": "teams_refresh_token",
+      "label": "アカウント 1 · リフレッシュトークン",
+      "required": false
+    },
+    {
+      "key": "teams_client_id",
+      "label": "アカウント 1 · クライアント ID",
+      "required": false
+    },
+    {
+      "key": "teams_client_secret",
+      "label": "アカウント 1 · クライアントシークレット",
+      "required": false
+    },
+    {
+      "key": "site_2_teams_access_token",
+      "label": "アカウント 2 · アクセストークン",
+      "required": false
+    },
+    {
+      "key": "site_2_teams_refresh_token",
+      "label": "アカウント 2 · リフレッシュトークン",
+      "required": false
+    },
+    {
+      "key": "site_2_teams_client_id",
+      "label": "アカウント 2 · クライアント ID",
+      "required": false
+    },
+    {
+      "key": "site_2_teams_client_secret",
+      "label": "アカウント 2 · クライアントシークレット",
+      "required": false
+    },
+    {
+      "key": "site_3_teams_access_token",
+      "label": "アカウント 3 · アクセストークン",
+      "required": false
+    },
+    {
+      "key": "site_3_teams_refresh_token",
+      "label": "アカウント 3 · リフレッシュトークン",
+      "required": false
+    },
+    {
+      "key": "site_3_teams_client_id",
+      "label": "アカウント 3 · クライアント ID",
+      "required": false
+    },
+    {
+      "key": "site_3_teams_client_secret",
+      "label": "アカウント 3 · クライアントシークレット",
+      "required": false
+    },
+    {
+      "key": "site_4_teams_access_token",
+      "label": "アカウント 4 · アクセストークン",
+      "required": false
+    },
+    {
+      "key": "site_4_teams_refresh_token",
+      "label": "アカウント 4 · リフレッシュトークン",
+      "required": false
+    },
+    {
+      "key": "site_4_teams_client_id",
+      "label": "アカウント 4 · クライアント ID",
+      "required": false
+    },
+    {
+      "key": "site_4_teams_client_secret",
+      "label": "アカウント 4 · クライアントシークレット",
+      "required": false
+    }
+  ],
+  "config_schema": {
+    "type": "object",
+    "properties": {
+      "default_site": {
+        "type": "string",
+        "title": "既定のアカウント（任意）",
+        "description": "呼び名または primary / site_2 などを入力します。空欄なら先頭のアカウントを使います。"
+      },
+      "site_label": {
+        "type": "string",
+        "title": "アカウント 1 · 呼び名（任意）",
+        "description": "例 大学、高校など。アカウントごとに別の名前を指定します。"
+      },
+      "tenant_id": {
+        "type": "string",
+        "title": "アカウント 1 · テナント ID（任意）",
+        "description": "未指定時は common を使用します。組織テナント GUID や contoso.onmicrosoft.com も指定できます。"
+      },
+      "base_url": {
+        "type": "string",
+        "format": "uri",
+        "title": "アカウント 1 · Graph API URL（任意）",
+        "description": "未指定時は https://graph.microsoft.com を使用します。"
+      },
+      "auth_base_url": {
+        "type": "string",
+        "format": "uri",
+        "title": "アカウント 1 · 認証エンドポイント URL（任意）",
+        "description": "未指定時は https://login.microsoftonline.com を使用します。"
+      },
+      "site_2": {
+        "type": "object",
+        "title": "アカウント 2（任意）",
+        "properties": {
+          "alias": {
+            "type": "string",
+            "title": "呼び名（任意）",
+            "description": "例 大学院、研究室など。他のアカウントと重複しない名前を指定します。"
+          },
+          "tenant_id": {
+            "type": "string",
+            "title": "テナント ID（任意）",
+            "description": "未指定時は common を使用します。"
+          },
+          "base_url": {
+            "type": "string",
+            "format": "uri",
+            "title": "Graph API URL（任意）",
+            "description": "未指定時は https://graph.microsoft.com を使用します。"
+          },
+          "auth_base_url": {
+            "type": "string",
+            "format": "uri",
+            "title": "認証エンドポイント URL（任意）",
+            "description": "未指定時は https://login.microsoftonline.com を使用します。"
+          }
+        }
+      },
+      "site_3": {
+        "type": "object",
+        "title": "アカウント 3（任意）",
+        "properties": {
+          "alias": {
+            "type": "string",
+            "title": "呼び名（任意）",
+            "description": "例 非常勤、予備など。他のアカウントと重複しない名前を指定します。"
+          },
+          "tenant_id": {
+            "type": "string",
+            "title": "テナント ID（任意）",
+            "description": "未指定時は common を使用します。"
+          },
+          "base_url": {
+            "type": "string",
+            "format": "uri",
+            "title": "Graph API URL（任意）",
+            "description": "未指定時は https://graph.microsoft.com を使用します。"
+          },
+          "auth_base_url": {
+            "type": "string",
+            "format": "uri",
+            "title": "認証エンドポイント URL（任意）",
+            "description": "未指定時は https://login.microsoftonline.com を使用します。"
+          }
+        }
+      },
+      "site_4": {
+        "type": "object",
+        "title": "アカウント 4（任意）",
+        "properties": {
+          "alias": {
+            "type": "string",
+            "title": "呼び名（任意）",
+            "description": "例 テスト用など。他のアカウントと重複しない名前を指定します。"
+          },
+          "tenant_id": {
+            "type": "string",
+            "title": "テナント ID（任意）",
+            "description": "未指定時は common を使用します。"
+          },
+          "base_url": {
+            "type": "string",
+            "format": "uri",
+            "title": "Graph API URL（任意）",
+            "description": "未指定時は https://graph.microsoft.com を使用します。"
+          },
+          "auth_base_url": {
+            "type": "string",
+            "format": "uri",
+            "title": "認証エンドポイント URL（任意）",
+            "description": "未指定時は https://login.microsoftonline.com を使用します。"
+          }
+        }
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "list_sites",
+      "title": "登録済みアカウントの一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false },
+      "default_policy": "allow"
+    },
+    {
+      "name": "get_me",
+      "title": "ログイン中ユーザーの教育情報",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_classes",
+      "title": "参加中のクラス一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "get_class",
+      "title": "クラス詳細の確認",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_class_members",
+      "title": "クラスのメンバー一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_class_teachers",
+      "title": "クラスの教師一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_my_assignments",
+      "title": "自分の課題一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_class_assignments",
+      "title": "クラスの課題一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "get_assignment",
+      "title": "課題詳細の確認",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_assignment_resources",
+      "title": "課題の添付リソース一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "get_assignment_rubric",
+      "title": "課題のルーブリック取得",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_submissions",
+      "title": "提出物の一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "get_submission",
+      "title": "提出物の詳細",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_submission_outcomes",
+      "title": "提出物の評価・フィードバック一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_modules",
+      "title": "クラスのモジュール一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_module_resources",
+      "title": "モジュールのリソース一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "setup_submission_folder",
+      "title": "提出用リソースフォルダーを準備",
+      "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "add_submission_resource",
+      "title": "提出物にリソースを追加",
+      "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "delete_submission_resource",
+      "title": "提出物のリソースを削除",
+      "annotations": { "readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "submit_assignment",
+      "title": "課題を提出",
+      "annotations": { "readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "unsubmit_assignment",
+      "title": "課題の提出を取り消し",
+      "annotations": { "readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "create_assignment",
+      "title": "課題を下書き作成",
+      "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "publish_assignment",
+      "title": "課題を公開",
+      "annotations": { "readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "update_submission_outcome",
+      "title": "提出物の評価・フィードバックを更新",
+      "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "return_submission",
+      "title": "提出物を返却",
+      "annotations": { "readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "reassign_submission",
+      "title": "提出物を再割り当て",
+      "annotations": { "readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    }
+  ],
+  "limits": {
+    "memory_mb": 64,
+    "timeout_ms": 30000,
+    "max_output_kb": 512
+  }
+}
