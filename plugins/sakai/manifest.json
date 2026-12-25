@@ -1,0 +1,319 @@
+{
+  "schema_version": 1,
+  "id": "sakai",
+  "name": "Sakai (PandA / Hoppii)",
+  "version": "0.1.0",
+  "description": "Sakai（PandA / Hoppii / TACT など）の授業・お知らせ・課題・教材・成績・小テスト・掲示板・カレンダー・シラバスを確認し、課題の提出や投稿を行えます。最大4サイトに対応。",
+  "author": {
+    "name": "kurosiko",
+    "url": "https://github.com/kurosiko"
+  },
+  "min_host_version": "0.1.0",
+  "runtime": {
+    "kind": "wasm-component",
+    "world": "yadori:plugin/plugin@0.1.0",
+    "entrypoint": "plugin.wasm"
+  },
+  "permissions": {
+    "network": [
+      {
+        "host": "sakai.example.ac.jp",
+        "schemes": ["https"],
+        "ports": [443]
+      }
+    ],
+    "storage": {
+      "kind": "private",
+      "quota_mb": 10
+    },
+    "notifications": false
+  },
+  "secrets": [
+    {
+      "key": "sakai_session_cookie",
+      "label": "サイト 1 · セッション Cookie（JSESSIONID）",
+      "required": false
+    },
+    {
+      "key": "sakai_username",
+      "label": "サイト 1 · ユーザー名",
+      "required": false
+    },
+    {
+      "key": "sakai_password",
+      "label": "サイト 1 · パスワード",
+      "required": false
+    },
+    {
+      "key": "site_2_sakai_session_cookie",
+      "label": "サイト 2 · セッション Cookie（JSESSIONID）",
+      "required": false
+    },
+    {
+      "key": "site_2_sakai_username",
+      "label": "サイト 2 · ユーザー名",
+      "required": false
+    },
+    {
+      "key": "site_2_sakai_password",
+      "label": "サイト 2 · パスワード",
+      "required": false
+    },
+    {
+      "key": "site_3_sakai_session_cookie",
+      "label": "サイト 3 · セッション Cookie（JSESSIONID）",
+      "required": false
+    },
+    {
+      "key": "site_3_sakai_username",
+      "label": "サイト 3 · ユーザー名",
+      "required": false
+    },
+    {
+      "key": "site_3_sakai_password",
+      "label": "サイト 3 · パスワード",
+      "required": false
+    },
+    {
+      "key": "site_4_sakai_session_cookie",
+      "label": "サイト 4 · セッション Cookie（JSESSIONID）",
+      "required": false
+    },
+    {
+      "key": "site_4_sakai_username",
+      "label": "サイト 4 · ユーザー名",
+      "required": false
+    },
+    {
+      "key": "site_4_sakai_password",
+      "label": "サイト 4 · パスワード",
+      "required": false
+    }
+  ],
+  "config_schema": {
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri",
+        "title": "サイト 1 · Sakai URL",
+        "description": "例 https://panda.ecs.kyoto-u.ac.jp または https://hoppii.hosei.ac.jp"
+      },
+      "site_label": {
+        "type": "string",
+        "title": "サイト 1 · 呼び名（任意）",
+        "description": "例 panda、hoppii など。サイトごとに別の名前を指定します。"
+      },
+      "default_site": {
+        "type": "string",
+        "title": "既定のサイト（任意）",
+        "description": "呼び名を入力します。空欄なら先頭の設定済みサイトを使います。"
+      },
+      "site_2": {
+        "type": "object",
+        "title": "サイト 2（任意）",
+        "properties": {
+          "alias": {
+            "type": "string",
+            "title": "呼び名（任意）",
+            "description": "例 panda、hoppii など。サイトごとに別の名前を指定します。"
+          },
+          "base_url": {
+            "type": "string",
+            "format": "uri",
+            "title": "Sakai URL",
+            "description": "例 https://panda.ecs.kyoto-u.ac.jp または https://hoppii.hosei.ac.jp"
+          }
+        },
+        "required": ["base_url"]
+      },
+      "site_3": {
+        "type": "object",
+        "title": "サイト 3（任意）",
+        "properties": {
+          "alias": {
+            "type": "string",
+            "title": "呼び名（任意）",
+            "description": "例 panda、hoppii など。サイトごとに別の名前を指定します。"
+          },
+          "base_url": {
+            "type": "string",
+            "format": "uri",
+            "title": "Sakai URL",
+            "description": "例 https://panda.ecs.kyoto-u.ac.jp または https://hoppii.hosei.ac.jp"
+          }
+        },
+        "required": ["base_url"]
+      },
+      "site_4": {
+        "type": "object",
+        "title": "サイト 4（任意）",
+        "properties": {
+          "alias": {
+            "type": "string",
+            "title": "呼び名（任意）",
+            "description": "例 panda、hoppii など。サイトごとに別の名前を指定します。"
+          },
+          "base_url": {
+            "type": "string",
+            "format": "uri",
+            "title": "Sakai URL",
+            "description": "例 https://panda.ecs.kyoto-u.ac.jp または https://hoppii.hosei.ac.jp"
+          }
+        },
+        "required": ["base_url"]
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "list_sites",
+      "title": "登録済みサイトの一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false },
+      "default_policy": "allow"
+    },
+    {
+      "name": "get_session_info",
+      "title": "セッション情報の確認",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_courses",
+      "title": "履修中の講義サイト一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "get_course_detail",
+      "title": "講義サイトの詳細",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_announcements",
+      "title": "お知らせ一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_assignments",
+      "title": "課題一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "get_assignment_detail",
+      "title": "課題の詳細",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "get_assignment_submission",
+      "title": "課題の提出状況",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_resources",
+      "title": "リソース（教材）一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "get_grades",
+      "title": "成績の確認",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_quizzes",
+      "title": "小テスト一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "get_quiz_detail",
+      "title": "小テストの詳細",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_forums",
+      "title": "フォーラム一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "get_forum_topic",
+      "title": "フォーラムトピックの詳細",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_calendar_events",
+      "title": "カレンダー予定一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_syllabus",
+      "title": "シラバス一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "save_assignment_draft",
+      "title": "課題の下書きを保存",
+      "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "submit_assignment",
+      "title": "課題を提出",
+      "annotations": { "readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "upload_resource",
+      "title": "リソースファイルをアップロード",
+      "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "post_forum_message",
+      "title": "フォーラムに投稿",
+      "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "create_announcement",
+      "title": "お知らせを作成",
+      "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "create_calendar_event",
+      "title": "カレンダー予定を作成",
+      "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "create_site_note",
+      "title": "サイトメモを作成",
+      "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "mark_announcement_read",
+      "title": "お知らせを既読にする",
+      "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    }
+  ],
+  "limits": {
+    "memory_mb": 64,
+    "timeout_ms": 30000,
+    "max_output_kb": 512
+  }
+}
