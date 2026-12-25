@@ -1,0 +1,367 @@
+{
+  "schema_version": 1,
+  "id": "manaba",
+  "name": "manaba",
+  "version": "0.1.0",
+  "description": "manaba の授業・未提出課題・お知らせ・コースコンテンツ・レポート・小テスト・アンケート・スレッド・成績を確認し、提出や投稿ができます。最大4サイトに対応。",
+  "author": {
+    "name": "kurosiko",
+    "url": "https://github.com/kurosiko"
+  },
+  "min_host_version": "0.1.0",
+  "runtime": {
+    "kind": "wasm-component",
+    "world": "yadori:plugin/plugin@0.1.0",
+    "entrypoint": "plugin.wasm"
+  },
+  "permissions": {
+    "network": [
+      {
+        "host": "manaba.example.edu",
+        "schemes": ["https"],
+        "ports": [443]
+      }
+    ],
+    "storage": {
+      "kind": "private",
+      "quota_mb": 10
+    },
+    "notifications": false
+  },
+  "secrets": [
+    {
+      "key": "manaba_session_cookie",
+      "label": "サイト 1 · セッション Cookie",
+      "required": false
+    },
+    {
+      "key": "manaba_username",
+      "label": "サイト 1 · ユーザー名",
+      "required": false
+    },
+    {
+      "key": "manaba_password",
+      "label": "サイト 1 · パスワード",
+      "required": false
+    },
+    {
+      "key": "site_2_manaba_session_cookie",
+      "label": "サイト 2 · セッション Cookie",
+      "required": false
+    },
+    {
+      "key": "site_2_manaba_username",
+      "label": "サイト 2 · ユーザー名",
+      "required": false
+    },
+    {
+      "key": "site_2_manaba_password",
+      "label": "サイト 2 · パスワード",
+      "required": false
+    },
+    {
+      "key": "site_3_manaba_session_cookie",
+      "label": "サイト 3 · セッション Cookie",
+      "required": false
+    },
+    {
+      "key": "site_3_manaba_username",
+      "label": "サイト 3 · ユーザー名",
+      "required": false
+    },
+    {
+      "key": "site_3_manaba_password",
+      "label": "サイト 3 · パスワード",
+      "required": false
+    },
+    {
+      "key": "site_4_manaba_session_cookie",
+      "label": "サイト 4 · セッション Cookie",
+      "required": false
+    },
+    {
+      "key": "site_4_manaba_username",
+      "label": "サイト 4 · ユーザー名",
+      "required": false
+    },
+    {
+      "key": "site_4_manaba_password",
+      "label": "サイト 4 · パスワード",
+      "required": false
+    }
+  ],
+  "config_schema": {
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri",
+        "title": "サイト 1 · manaba URL",
+        "description": "例 https://manaba.example.edu"
+      },
+      "site_label": {
+        "type": "string",
+        "title": "サイト 1 · 呼び名（任意）",
+        "description": "例 大学、学部など。サイトごとに別の名前を指定します。"
+      },
+      "ct_path": {
+        "type": "string",
+        "default": "ct",
+        "title": "サイト 1 · コンテキストパス（任意）",
+        "description": "通常は ct のまま使えます。URL が /ct/ 以外の場合に指定します。"
+      },
+      "default_site": {
+        "type": "string",
+        "title": "既定のサイト（任意）",
+        "description": "呼び名またはスロット名を入力します。空欄なら先頭の設定済みサイトを使います。"
+      },
+      "site_2": {
+        "type": "object",
+        "title": "サイト 2（任意）",
+        "properties": {
+          "alias": {
+            "type": "string",
+            "title": "呼び名（任意）",
+            "description": "例 大学、大学院など。サイトごとに別の名前を指定します。"
+          },
+          "base_url": {
+            "type": "string",
+            "format": "uri",
+            "title": "manaba URL",
+            "description": "例 https://manaba.example.edu"
+          },
+          "ct_path": {
+            "type": "string",
+            "default": "ct",
+            "title": "コンテキストパス（任意）",
+            "description": "通常は ct のまま使えます。"
+          }
+        },
+        "required": ["base_url"]
+      },
+      "site_3": {
+        "type": "object",
+        "title": "サイト 3（任意）",
+        "properties": {
+          "alias": {
+            "type": "string",
+            "title": "呼び名（任意）",
+            "description": "例 大学、大学院など。サイトごとに別の名前を指定します。"
+          },
+          "base_url": {
+            "type": "string",
+            "format": "uri",
+            "title": "manaba URL",
+            "description": "例 https://manaba.example.edu"
+          },
+          "ct_path": {
+            "type": "string",
+            "default": "ct",
+            "title": "コンテキストパス（任意）",
+            "description": "通常は ct のまま使えます。"
+          }
+        },
+        "required": ["base_url"]
+      },
+      "site_4": {
+        "type": "object",
+        "title": "サイト 4（任意）",
+        "properties": {
+          "alias": {
+            "type": "string",
+            "title": "呼び名（任意）",
+            "description": "例 大学、大学院など。サイトごとに別の名前を指定します。"
+          },
+          "base_url": {
+            "type": "string",
+            "format": "uri",
+            "title": "manaba URL",
+            "description": "例 https://manaba.example.edu"
+          },
+          "ct_path": {
+            "type": "string",
+            "default": "ct",
+            "title": "コンテキストパス（任意）",
+            "description": "通常は ct のまま使えます。"
+          }
+        },
+        "required": ["base_url"]
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "list_sites",
+      "title": "登録済みサイトの一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false },
+      "default_policy": "allow"
+    },
+    {
+      "name": "get_user_info",
+      "title": "ユーザー情報の確認",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_courses",
+      "title": "履修中のコース一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_unsubmitted_tasks",
+      "title": "未提出課題の一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "get_course_overview",
+      "title": "コース概要の確認",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_news",
+      "title": "コースニュース一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "get_news_detail",
+      "title": "コースニュースの詳細",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_course_contents",
+      "title": "コースコンテンツ一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "get_content_page",
+      "title": "コンテンツページの表示",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_reports",
+      "title": "レポート一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "get_report_detail",
+      "title": "レポートの詳細と提出状況",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_quizzes",
+      "title": "小テスト一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "get_quiz_detail",
+      "title": "小テストの詳細と設問",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_surveys",
+      "title": "アンケート一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "get_survey_detail",
+      "title": "アンケートの詳細と設問",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_threads",
+      "title": "スレッド一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "get_thread_detail",
+      "title": "スレッドの詳細と返信",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "get_grades",
+      "title": "コースの成績確認",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "save_report_draft",
+      "title": "レポートの下書きを保存",
+      "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "submit_report",
+      "title": "レポートを提出",
+      "annotations": { "readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "upload_report_file",
+      "title": "レポートの添付ファイルをアップロード",
+      "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "cancel_report_submission",
+      "title": "レポート提出を取り消す",
+      "annotations": { "readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "start_quiz",
+      "title": "小テストを開始",
+      "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "submit_quiz",
+      "title": "小テストの解答を提出",
+      "annotations": { "readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "submit_survey",
+      "title": "アンケートの回答を提出",
+      "annotations": { "readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "create_thread",
+      "title": "新規スレッドを作成",
+      "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "reply_thread",
+      "title": "スレッドに返信を投稿",
+      "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "submit_attendance",
+      "title": "出席コードを送信",
+      "annotations": { "readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    }
+  ],
+  "limits": {
+    "memory_mb": 64,
+    "timeout_ms": 30000,
+    "max_output_kb": 512
+  }
+}
