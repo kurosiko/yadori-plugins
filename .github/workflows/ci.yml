@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  check:
+    name: check (${{ matrix.plugin }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - plugin: manaba
+            crate: manaba
+          - plugin: classroom
+            crate: classroom
+          - plugin: canvas
+            crate: canvas
+          - plugin: webclass
+            crate: webclass
+          - plugin: blackboard
+            crate: blackboard
+          - plugin: sakai
+            crate: sakai
+          - plugin: teams-edu
+            crate: teams_edu
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Show toolchain
+        run: rustup show
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: plugins/${{ matrix.plugin }}
+          shared-key: ${{ matrix.plugin }}
+
+      - name: Check Cargo.toml and manifest.json versions match
+        working-directory: plugins/${{ matrix.plugin }}
+        run: |
+          python3 - <<'PY'
+          import json, tomllib
+          from pathlib import Path
+          cargo_ver = tomllib.loads(Path("Cargo.toml").read_text(encoding="utf-8"))["package"]["version"]
+          manifest_ver = json.loads(Path("manifest.json").read_text(encoding="utf-8"))["version"]
+          if cargo_ver != manifest_ver:
+              raise SystemExit(f"Version mismatch: Cargo.toml={cargo_ver} manifest.json={manifest_ver}")
+          print(f"version_ok={cargo_ver}")
+          PY
+
+      - name: Check pack.sh syntax
+        working-directory: plugins/${{ matrix.plugin }}
+        run: bash -n scripts/pack.sh
+
+      - name: Format check
+        working-directory: plugins/${{ matrix.plugin }}
+        run: cargo fmt --all --check
+
+      - name: Clippy
+        working-directory: plugins/${{ matrix.plugin }}
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      - name: Unit tests
+        working-directory: plugins/${{ matrix.plugin }}
+        run: cargo test --locked
+
+      - name: Build WASM component
+        working-directory: plugins/${{ matrix.plugin }}
+        run: cargo build --locked --release --target wasm32-wasip2
+
+      - name: Check WASM component header
+        working-directory: plugins/${{ matrix.plugin }}
+        run: printf '\0asm\015\0\001\0' | cmp -n 8 - "target/wasm32-wasip2/release/${{ matrix.crate }}.wasm"
