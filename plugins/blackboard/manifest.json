@@ -1,0 +1,351 @@
+{
+  "schema_version": 1,
+  "id": "blackboard",
+  "name": "Blackboard Learn",
+  "version": "0.1.0",
+  "description": "Blackboard Learn のコース・教材・課題・成績・お知らせ・ディスカッション・カレンダーを確認し、提出・投稿・アップロードを行えます。最大4サイトに対応。",
+  "author": {
+    "name": "kurosiko",
+    "url": "https://github.com/kurosiko"
+  },
+  "min_host_version": "0.1.0",
+  "runtime": {
+    "kind": "wasm-component",
+    "world": "yadori:plugin/plugin@0.1.0",
+    "entrypoint": "plugin.wasm"
+  },
+  "permissions": {
+    "network": [
+      {
+        "host": "bb.example.edu",
+        "schemes": ["https"],
+        "ports": [443]
+      }
+    ],
+    "storage": {
+      "kind": "private",
+      "quota_mb": 10
+    },
+    "notifications": false
+  },
+  "secrets": [
+    {
+      "key": "bb_access_token",
+      "label": "サイト 1 · アクセストークン",
+      "required": false
+    },
+    {
+      "key": "bb_refresh_token",
+      "label": "サイト 1 · リフレッシュトークン",
+      "required": false
+    },
+    {
+      "key": "bb_client_id",
+      "label": "サイト 1 · クライアント ID",
+      "required": false
+    },
+    {
+      "key": "bb_client_secret",
+      "label": "サイト 1 · クライアントシークレット",
+      "required": false
+    },
+    {
+      "key": "site_2_bb_access_token",
+      "label": "サイト 2 · アクセストークン",
+      "required": false
+    },
+    {
+      "key": "site_2_bb_refresh_token",
+      "label": "サイト 2 · リフレッシュトークン",
+      "required": false
+    },
+    {
+      "key": "site_2_bb_client_id",
+      "label": "サイト 2 · クライアント ID",
+      "required": false
+    },
+    {
+      "key": "site_2_bb_client_secret",
+      "label": "サイト 2 · クライアントシークレット",
+      "required": false
+    },
+    {
+      "key": "site_3_bb_access_token",
+      "label": "サイト 3 · アクセストークン",
+      "required": false
+    },
+    {
+      "key": "site_3_bb_refresh_token",
+      "label": "サイト 3 · リフレッシュトークン",
+      "required": false
+    },
+    {
+      "key": "site_3_bb_client_id",
+      "label": "サイト 3 · クライアント ID",
+      "required": false
+    },
+    {
+      "key": "site_3_bb_client_secret",
+      "label": "サイト 3 · クライアントシークレット",
+      "required": false
+    },
+    {
+      "key": "site_4_bb_access_token",
+      "label": "サイト 4 · アクセストークン",
+      "required": false
+    },
+    {
+      "key": "site_4_bb_refresh_token",
+      "label": "サイト 4 · リフレッシュトークン",
+      "required": false
+    },
+    {
+      "key": "site_4_bb_client_id",
+      "label": "サイト 4 · クライアント ID",
+      "required": false
+    },
+    {
+      "key": "site_4_bb_client_secret",
+      "label": "サイト 4 · クライアントシークレット",
+      "required": false
+    }
+  ],
+  "config_schema": {
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri",
+        "title": "サイト 1 · Blackboard URL",
+        "description": "例 https://bb.example.edu"
+      },
+      "site_label": {
+        "type": "string",
+        "title": "サイト 1 · 呼び名（任意）",
+        "description": "例 大学、研究室など。サイトごとに別の名前を指定します。"
+      },
+      "default_site": {
+        "type": "string",
+        "title": "既定のサイト（任意）",
+        "description": "呼び名を入力します。空欄なら先頭の設定済みサイトを使います。"
+      },
+      "site_2": {
+        "type": "object",
+        "title": "サイト 2（任意）",
+        "properties": {
+          "alias": {
+            "type": "string",
+            "title": "呼び名（任意）",
+            "description": "例 大学、研究室など。サイトごとに別の名前を指定します。"
+          },
+          "base_url": {
+            "type": "string",
+            "format": "uri",
+            "title": "Blackboard URL",
+            "description": "例 https://bb.example.edu"
+          }
+        },
+        "required": ["base_url"]
+      },
+      "site_3": {
+        "type": "object",
+        "title": "サイト 3（任意）",
+        "properties": {
+          "alias": {
+            "type": "string",
+            "title": "呼び名（任意）",
+            "description": "例 大学、研究室など。サイトごとに別の名前を指定します。"
+          },
+          "base_url": {
+            "type": "string",
+            "format": "uri",
+            "title": "Blackboard URL",
+            "description": "例 https://bb.example.edu"
+          }
+        },
+        "required": ["base_url"]
+      },
+      "site_4": {
+        "type": "object",
+        "title": "サイト 4（任意）",
+        "properties": {
+          "alias": {
+            "type": "string",
+            "title": "呼び名（任意）",
+            "description": "例 大学、研究室など。サイトごとに別の名前を指定します。"
+          },
+          "base_url": {
+            "type": "string",
+            "format": "uri",
+            "title": "Blackboard URL",
+            "description": "例 https://bb.example.edu"
+          }
+        },
+        "required": ["base_url"]
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "list_sites",
+      "title": "登録済みサイトの一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false },
+      "default_policy": "allow"
+    },
+    {
+      "name": "get_current_user",
+      "title": "現在のユーザー情報",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_courses",
+      "title": "履修中のコース一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "get_course",
+      "title": "コース情報の取得",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_course_contents",
+      "title": "コースコンテンツ一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "get_content_detail",
+      "title": "コンテンツ詳細の取得",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_content_attachments",
+      "title": "コンテンツ添付ファイル一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_gradebook_columns",
+      "title": "評定項目一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "get_gradebook_column",
+      "title": "評定項目の詳細",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_attempts",
+      "title": "課題提出・試行一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "get_attempt",
+      "title": "課題提出・試行の詳細",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "get_user_grades",
+      "title": "ユーザー成績の取得",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_announcements",
+      "title": "お知らせ一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_discussions",
+      "title": "ディスカッション一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_discussion_messages",
+      "title": "ディスカッション投稿一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_calendar_items",
+      "title": "カレンダー予定一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "list_course_members",
+      "title": "コース参加者一覧",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "default_policy": "allow"
+    },
+    {
+      "name": "create_attempt",
+      "title": "課題提出（試行）の作成",
+      "annotations": { "readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "update_attempt",
+      "title": "課題提出（試行）の更新",
+      "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "upload_file",
+      "title": "ファイルのアップロード",
+      "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "attach_attempt_file",
+      "title": "提出へのファイル添付",
+      "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "post_discussion_message",
+      "title": "ディスカッションへの投稿",
+      "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "reply_discussion_message",
+      "title": "ディスカッション投稿への返信",
+      "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "create_announcement",
+      "title": "お知らせの作成",
+      "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "create_calendar_item",
+      "title": "カレンダー予定の作成",
+      "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    },
+    {
+      "name": "create_course_content",
+      "title": "コースコンテンツの作成",
+      "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true },
+      "default_policy": "ask"
+    }
+  ],
+  "limits": {
+    "memory_mb": 64,
+    "timeout_ms": 30000,
+    "max_output_kb": 512
+  }
+}
